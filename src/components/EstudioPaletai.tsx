@@ -205,12 +205,6 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
                 />
               </span>
               <span className="text-[15px] font-semibold tracking-[-0.02em]">Paletaí</span>
-              <span className="hidden text-[var(--ui-border-strong)] sm:inline" aria-hidden="true">
-                /
-              </span>
-              <span className="hidden text-[13px] text-[var(--ui-muted)] sm:inline">
-                Clima para código
-              </span>
             </Link>
 
             <div className="flex items-center gap-2">

@@ -16,11 +16,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Paletaí — Descreva o clima do site, leve paleta, fontes e código",
+  title: "Paletaí",
   description:
     "Descreva em palavras o clima do seu projeto e receba 5 cores com contraste verificado, par de fontes do Google Fonts, prévia ao vivo em Site e App, código CSS/Tailwind v4 e link para compartilhar.",
   openGraph: {
-    title: "Paletaí — Clima de site para paleta, fontes e código",
+    title: "Paletaí",
     description:
       "Gere paletas de 5 cores com papéis definidos, fontes do Google Fonts e código pronto em CSS ou Tailwind v4.",
     locale: "pt_BR",
