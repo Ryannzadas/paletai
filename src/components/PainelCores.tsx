@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Lock, Moon, RefreshCw, Sun, Unlock } from "lucide-react";
+import { Check, Lock, Moon, RefreshCw, Sun, Undo2, Unlock } from "lucide-react";
 import { ehEscuro } from "@/lib/clima/contraste";
 import { PAPEIS_COR, type PapelCor, type Tema } from "@/lib/clima/modelo";
 
@@ -16,9 +16,13 @@ type Props = {
   tema: Tema;
   travadas: Partial<Record<PapelCor, boolean>>;
   copiado: string | null;
+  podeDesfazer: boolean;
   onCopiarHex: (papel: PapelCor, hex: string) => void;
+  onEditarCor: (papel: PapelCor, hex: string) => void;
+  onIniciarEdicaoCor: () => void;
   onAlternarTrava: (papel: PapelCor) => void;
   onTrocarDestravadas: () => void;
+  onDesfazer: () => void;
   onAlternarClaridade: () => void;
 };
 
@@ -26,9 +30,13 @@ export function PainelCores({
   tema,
   travadas,
   copiado,
+  podeDesfazer,
   onCopiarHex,
+  onEditarCor,
+  onIniciarEdicaoCor,
   onAlternarTrava,
   onTrocarDestravadas,
+  onDesfazer,
   onAlternarClaridade,
 }: Props) {
   const totalTravadas = PAPEIS_COR.filter((p) => travadas[p]).length;
@@ -66,11 +74,22 @@ export function PainelCores({
               data-testid={`swatch-${papel}`}
               className="grid grid-cols-[40px_1fr_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--ui-surface-subtle)]"
             >
-              <div
-                className="h-9 w-10 rounded-lg shadow-[inset_0_0_0_1px_var(--ui-swatch-ring)] transition-colors duration-200"
+              <label
+                title={`Ajustar cor ${info.nome}`}
+                className="relative block h-9 w-10 cursor-pointer rounded-lg shadow-[inset_0_0_0_1px_var(--ui-swatch-ring)] transition-transform duration-150 hover:scale-105 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ui-ink)]"
                 style={{ backgroundColor: hex }}
-                aria-hidden="true"
-              />
+              >
+                <span className="sr-only">Ajustar cor {info.nome}</span>
+                <input
+                  type="color"
+                  value={hex}
+                  data-testid={`picker-${papel}`}
+                  onPointerDown={onIniciarEdicaoCor}
+                  onFocus={onIniciarEdicaoCor}
+                  onChange={(e) => onEditarCor(papel, e.target.value.toLowerCase())}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+              </label>
 
               <div className="min-w-0">
                 <div className="text-[13px] font-medium leading-tight text-[var(--ui-ink)]">
@@ -121,15 +140,30 @@ export function PainelCores({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ui-border)] bg-[var(--ui-surface-subtle)] px-4 py-2.5">
-        <button
-          type="button"
-          onClick={onTrocarDestravadas}
-          disabled={todasTravadas}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--ui-ink)] transition-colors hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-well)] disabled:cursor-not-allowed disabled:opacity-45"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Trocar as destravadas
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onTrocarDestravadas}
+            disabled={todasTravadas}
+            title="Trocar cores destravadas (atalho: Espaço)"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--ui-ink)] transition-colors hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-well)] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            Trocar as destravadas
+          </button>
+
+          <button
+            type="button"
+            onClick={onDesfazer}
+            disabled={!podeDesfazer}
+            data-testid="btn-desfazer"
+            aria-label="Desfazer última alteração"
+            title="Desfazer (Ctrl+Z)"
+            className="grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-ink)] transition-colors hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-well)] disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
 
         <button
           type="button"
@@ -148,6 +182,11 @@ export function PainelCores({
             </>
           )}
         </button>
+      </div>
+
+      <div className="hidden items-center justify-between border-t border-[var(--ui-border-subtle)] bg-[var(--ui-surface)] px-4 py-1.5 text-[11px] text-[var(--ui-subtle)] sm:flex">
+        <span>Clique na cor para ajustar o tom</span>
+        <span className="font-mono">Espaço varia · Ctrl+Z desfaz</span>
       </div>
     </section>
   );

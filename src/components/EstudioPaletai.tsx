@@ -1,15 +1,16 @@
 "use client";
 
-import { type FormEvent, useCallback, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Link2, Loader2, Moon, Shuffle, Sun } from "lucide-react";
+import { Check, Copy, Download, Link2, Loader2, Moon, Shuffle, Sun } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { baixarCartaoPng } from "@/lib/clima/cartaoPng";
 import { temaParaQuery } from "@/lib/clima/url";
 import { clarear, ehEscuro, escurecer } from "@/lib/clima/contraste";
 import { gerarCss, gerarTailwind, linkFontes } from "@/lib/clima/css";
 import { proximoPar } from "@/lib/clima/fontes";
 import { SUGESTOES, variarDestravadas } from "@/lib/clima/lista";
-import type { PapelCor, Tema } from "@/lib/clima/tipos";
+import { PAPEIS_COR, type PapelCor, type Tema } from "@/lib/clima/modelo";
 import { type AbaCodigo, PainelCodigo } from "./PainelCodigo";
 import { PainelCores } from "./PainelCores";
 import { PainelLeitura } from "./PainelLeitura";
@@ -30,6 +31,22 @@ type RespostaApi = {
   erro?: string;
 };
 
+type EstadoHistorico = {
+  tema: Tema;
+  origem: OrigemVisual;
+  porque?: string;
+};
+
+const MAX_HISTORICO = 25;
+
+function uiEstaEscura(): boolean {
+  const atual = document.documentElement.dataset.uiTheme;
+  return (
+    atual === "dark" ||
+    (atual !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+  );
+}
+
 export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, textoInicial }: Props) {
   const [entrada, setEntrada] = useState(textoInicial);
   const [tema, setTema] = useState<Tema>(temaInicial);
@@ -37,6 +54,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
   const [porque, setPorque] = useState<string | undefined>(
     origemInicial === "lista" ? porqueInicial : undefined,
   );
+  const [historico, setHistorico] = useState<EstadoHistorico[]>([]);
   const [travadas, setTravadas] = useState<Partial<Record<PapelCor, boolean>>>({});
   const [semente, setSemente] = useState(0);
   const [vista, setVista] = useState<VistaPrevia>("site");
@@ -46,6 +64,11 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
   const [copiado, setCopiado] = useState<string | null>(null);
 
   const timerCopia = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editandoCorRef = useRef(false);
+
+  const salvarNoHistorico = useCallback((snapshot: EstadoHistorico) => {
+    setHistorico((atual) => [...atual.slice(-(MAX_HISTORICO - 1)), snapshot]);
+  }, []);
 
   const copiar = useCallback(async (texto: string, chave: string) => {
     try {
@@ -93,6 +116,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
       }
 
       if (dados.tema) {
+        salvarNoHistorico({ tema, origem, porque });
         setTema(dados.tema);
         const novaOrigem = dados.origem ?? "padrao";
         setOrigem(novaOrigem);
@@ -107,7 +131,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
     } finally {
       setCarregando(false);
     }
-  }, []);
+  }, [origem, porque, salvarNoHistorico, tema]);
 
   const aoEnviar = (e: FormEvent) => {
     e.preventDefault();
@@ -123,16 +147,54 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
     setTravadas((atual) => ({ ...atual, [papel]: !atual[papel] }));
   };
 
-  const trocarDestravadas = () => {
+  const trocarDestravadas = useCallback(() => {
+    if (PAPEIS_COR.every((p) => travadas[p])) return;
+    salvarNoHistorico({ tema, origem, porque });
     const proxima = semente + 1;
     setSemente(proxima);
     setTema((atual) => variarDestravadas(atual, travadas, proxima));
     setOrigem("personalizado");
     setPorque(undefined);
     setAviso(null);
-  };
+  }, [origem, porque, salvarNoHistorico, semente, tema, travadas]);
+
+  const iniciarEdicaoCor = useCallback(() => {
+    editandoCorRef.current = false;
+  }, []);
+
+  const editarCor = useCallback(
+    (papel: PapelCor, novaCor: string) => {
+      if (!/^#[0-9a-f]{6}$/i.test(novaCor)) return;
+      if (!editandoCorRef.current) {
+        salvarNoHistorico({ tema, origem, porque });
+        editandoCorRef.current = true;
+      }
+      setTema((atual) => ({
+        ...atual,
+        cores: { ...atual.cores, [papel]: novaCor.toLowerCase() },
+      }));
+      setOrigem("personalizado");
+      setPorque(undefined);
+      setAviso(null);
+    },
+    [origem, porque, salvarNoHistorico, tema],
+  );
+
+  const desfazer = useCallback(() => {
+    setHistorico((atual) => {
+      if (atual.length === 0) return atual;
+      const anterior = atual[atual.length - 1];
+      setTema(anterior.tema);
+      setOrigem(anterior.origem);
+      setPorque(anterior.porque);
+      setAviso(null);
+      editandoCorRef.current = false;
+      return atual.slice(0, -1);
+    });
+  }, []);
 
   const alternarClaridade = () => {
+    salvarNoHistorico({ tema, origem, porque });
     setTema((atual) => (ehEscuro(atual) ? clarear(atual) : escurecer(atual)));
     setOrigem("personalizado");
     setPorque(undefined);
@@ -140,11 +202,39 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
   };
 
   const trocarParFontes = () => {
+    salvarNoHistorico({ tema, origem, porque });
     setTema((atual) => ({ ...atual, fontes: proximoPar(atual.fontes) }));
     setOrigem("personalizado");
     setPorque(undefined);
     setAviso(null);
   };
+
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement | null;
+      const tag = alvo?.tagName;
+      const ehCampoTexto =
+        tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || alvo?.isContentEditable;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        if (ehCampoTexto) return;
+        if (historico.length > 0) {
+          e.preventDefault();
+          desfazer();
+        }
+        return;
+      }
+
+      if (e.code === "Space" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (ehCampoTexto || tag === "BUTTON" || tag === "A") return;
+        e.preventDefault();
+        trocarDestravadas();
+      }
+    };
+
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [desfazer, historico.length, trocarDestravadas]);
 
   const compartilharLink = () => {
     const query = temaParaQuery(tema);
@@ -153,12 +243,12 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
     void copiar(url, "link");
   };
 
+  const baixarPng = () => {
+    void baixarCartaoPng(tema, uiEstaEscura());
+  };
+
   const alternarTemaSite = () => {
-    const atual = document.documentElement.dataset.uiTheme;
-    const estaEscuro =
-      atual === "dark" ||
-      (atual !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    const proximo = estaEscuro ? "light" : "dark";
+    const proximo = uiEstaEscura() ? "light" : "dark";
     document.documentElement.dataset.uiTheme = proximo;
     document.cookie = `paletai-tema=${proximo}; path=/; max-age=31536000; samesite=lax`;
   };
@@ -254,6 +344,17 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
                     Copiar Tailwind
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={baixarPng}
+                data-testid="btn-baixar-png"
+                title="Baixar cartela da paleta em PNG"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 py-1.5 text-[13px] font-medium text-[var(--ui-ink)] transition-colors hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-well)] sm:px-3"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Baixar PNG</span>
               </button>
 
               <button
@@ -369,9 +470,13 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
                 tema={tema}
                 travadas={travadas}
                 copiado={copiado}
+                podeDesfazer={historico.length > 0}
                 onCopiarHex={(papel, hex) => void copiar(hex, `hex-${papel}`)}
+                onEditarCor={editarCor}
+                onIniciarEdicaoCor={iniciarEdicaoCor}
                 onAlternarTrava={alternarTrava}
                 onTrocarDestravadas={trocarDestravadas}
+                onDesfazer={desfazer}
                 onAlternarClaridade={alternarClaridade}
               />
 

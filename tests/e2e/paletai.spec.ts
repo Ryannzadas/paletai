@@ -62,6 +62,26 @@ test.describe("Paletaí — fluxo completo", () => {
     // Nota editorial some ao personalizar
     await expect(page.getByTestId("nota-porque")).toHaveCount(0);
 
+    // 4b. Ajuste fino de cor pelo seletor + desfazer (Ctrl+Z) + atalho Espaço
+    const hexDestaqueAntes = await page.getByTestId("hex-destaque").innerText();
+    await page.getByTestId("picker-destaque").fill("#ff5500");
+    await expect(page.getByTestId("hex-destaque")).toHaveText("#ff5500");
+
+    // Desfazer via Ctrl+Z volta a cor anterior
+    await page.locator("header").click({ position: { x: 10, y: 10 } });
+    await page.keyboard.press("Control+z");
+    await expect(page.getByTestId("hex-destaque")).toHaveText(hexDestaqueAntes);
+
+    // Atalho Espaço varia as destravadas mantendo a principal travada
+    await page.keyboard.press("Space");
+    await expect(page.getByTestId("hex-principal")).toHaveText(hexPrincipalAntes);
+
+    // 4c. Baixar cartela em PNG
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByTestId("btn-baixar-png").click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^paletai-.*\.png$/);
+
     // 5. Alternar Claro / Escuro
     const botaoClaridade = page.getByRole("button", { name: /(Clarear|Escurecer) paleta/ });
     const textoAntes = await botaoClaridade.innerText();
