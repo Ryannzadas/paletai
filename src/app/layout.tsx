@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -27,9 +28,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const cookieStore = await cookies();
+  const salvo = cookieStore.get("paletai-tema")?.value;
+  const temaUi = salvo === "dark" || salvo === "light" ? salvo : undefined;
+
   return (
-    <html lang="pt-BR" className={`${geist.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="pt-BR"
+      data-ui-theme={temaUi}
+      className={`${geist.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="antialiased">{children}</body>
     </html>
   );

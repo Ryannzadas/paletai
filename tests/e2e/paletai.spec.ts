@@ -32,6 +32,14 @@ test.describe("Paletaí — fluxo completo", () => {
     await expect(page.getByTestId("previa-site")).toBeVisible();
     await expect(page.getByRole("link", { name: /Hydra Labs/i })).toBeVisible();
 
+    // 1b. Alternar tema escuro do site e verificar persistência após recarregar
+    await page.getByTestId("toggle-tema-site").click();
+    await expect(page.locator("html")).toHaveAttribute("data-ui-theme", "dark");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-ui-theme", "dark");
+    await page.getByTestId("toggle-tema-site").click();
+    await expect(page.locator("html")).toHaveAttribute("data-ui-theme", "light");
+
     // 2. Gerar clima digitando no campo
     const campo = page.getByLabel("Descreva o clima do site");
     await campo.fill("pizzaria");

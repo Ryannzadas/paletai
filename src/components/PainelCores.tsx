@@ -53,7 +53,7 @@ export function PainelCores({
         </span>
       </div>
 
-      <div className="divide-y divide-[#f0f0f2]">
+      <div className="divide-y divide-[var(--ui-border-subtle)]">
         {PAPEIS_COR.map((papel) => {
           const hex = tema.cores[papel];
           const travada = Boolean(travadas[papel]);
@@ -64,10 +64,10 @@ export function PainelCores({
             <div
               key={papel}
               data-testid={`swatch-${papel}`}
-              className="grid grid-cols-[40px_1fr_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#fafafa]"
+              className="grid grid-cols-[40px_1fr_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[var(--ui-surface-subtle)]"
             >
               <div
-                className="h-9 w-10 rounded-lg shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] transition-colors duration-200"
+                className="h-9 w-10 rounded-lg shadow-[inset_0_0_0_1px_var(--ui-swatch-ring)] transition-colors duration-200"
                 style={{ backgroundColor: hex }}
                 aria-hidden="true"
               />
@@ -88,8 +88,8 @@ export function PainelCores({
               >
                 {foiCopiada ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                    <span className="font-sans text-[11px] font-medium text-emerald-700">Copiado</span>
+                    <Check className="h-3 w-3 text-[var(--ui-ok)]" aria-hidden="true" />
+                    <span className="font-sans text-[11px] font-medium text-[var(--ui-ok)]">Copiado</span>
                   </>
                 ) : (
                   hex
@@ -105,7 +105,7 @@ export function PainelCores({
                 title={travada ? "Cor travada — clique para destravar" : "Travar esta cor"}
                 className={`grid h-[30px] w-[30px] cursor-pointer place-items-center rounded-[7px] border transition-colors ${
                   travada
-                    ? "border-[var(--ui-ink)] bg-[var(--ui-ink)] text-white hover:bg-[#27272a]"
+                    ? "border-[var(--ui-ink)] bg-[var(--ui-ink)] text-[var(--ui-on-ink)] hover:bg-[var(--ui-ink-hover)]"
                     : "border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-muted)] hover:border-[var(--ui-border-strong)] hover:text-[var(--ui-ink)]"
                 }`}
               >
@@ -120,7 +120,7 @@ export function PainelCores({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ui-border)] bg-[#fafafa] px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ui-border)] bg-[var(--ui-surface-subtle)] px-4 py-2.5">
         <button
           type="button"
           onClick={onTrocarDestravadas}

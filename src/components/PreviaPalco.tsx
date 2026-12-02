@@ -100,7 +100,7 @@ export function PreviaPalco({ tema, origem, vista, onTrocarVista }: Props) {
               transition={{ duration: 0.2, ease: "easeOut" }}
               style={variaveis}
               data-testid="previa-site"
-              className="overflow-hidden rounded-xl border border-black/10 shadow-[0_1px_3px_rgba(0,0,0,0.06),0_12px_32px_-12px_rgba(0,0,0,0.12)] transition-colors duration-300"
+              className="overflow-hidden rounded-xl border border-[var(--ui-preview-ring)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_12px_32px_-12px_rgba(0,0,0,0.16)] transition-colors duration-300"
             >
               <div
                 style={{
@@ -275,9 +275,9 @@ export function PreviaPalco({ tema, origem, vista, onTrocarVista }: Props) {
                   color: "var(--tinta)",
                   fontFamily: "var(--fonte-texto)",
                 }}
-                className="w-full max-w-[340px] overflow-hidden rounded-[28px] border-[6px] border-[#18181b] shadow-[0_20px_44px_-16px_rgba(9,9,11,0.25)] transition-colors duration-300"
+                className="w-full max-w-[340px] overflow-hidden rounded-[28px] border-[6px] border-[var(--ui-phone-bezel)] ring-1 ring-[var(--ui-border-strong)] shadow-[0_20px_44px_-16px_rgba(0,0,0,0.4)] transition-colors duration-300"
               >
-                <div className="mx-auto mb-2 h-[18px] w-24 rounded-b-xl bg-[#18181b]" aria-hidden="true" />
+                <div className="mx-auto mb-2 h-[18px] w-24 rounded-b-xl bg-[var(--ui-phone-bezel)]" aria-hidden="true" />
                 <div className="px-[18px] pt-2 pb-5">
                   <div className="mb-4 flex items-center justify-between">
                     <div>

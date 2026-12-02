@@ -65,8 +65,8 @@ export function PainelCodigo({ tema, aba, copiado, onTrocarAba, onCopiarCodigo }
         >
           {foiCopiado ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-              <span className="text-emerald-700">Copiado</span>
+              <Check className="h-3.5 w-3.5 text-[var(--ui-ok)]" aria-hidden="true" />
+              <span className="text-[var(--ui-ok)]">Copiado</span>
             </>
           ) : (
             <>
@@ -79,7 +79,7 @@ export function PainelCodigo({ tema, aba, copiado, onTrocarAba, onCopiarCodigo }
 
       <pre
         data-testid="bloco-codigo"
-        className="overflow-x-auto bg-[#f7f7f8] px-4 py-3.5 font-mono text-[11.5px] leading-[1.65] text-[#27272a]"
+        className="overflow-x-auto bg-[var(--ui-code-bg)] px-4 py-3.5 font-mono text-[11.5px] leading-[1.65] text-[var(--ui-code-ink)]"
       >
         <code>{codigo}</code>
       </pre>

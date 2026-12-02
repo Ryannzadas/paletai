@@ -50,7 +50,7 @@ export function PainelLeitura({ tema }: Props) {
                 </span>
                 <span
                   className={`whitespace-nowrap text-[11px] font-semibold ${
-                    st.ok ? "text-emerald-700" : "text-red-600"
+                    st.ok ? "text-[var(--ui-ok)]" : "text-[var(--ui-bad)]"
                   }`}
                 >
                   {st.texto}

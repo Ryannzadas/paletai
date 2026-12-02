@@ -6,14 +6,107 @@
 }
 
 :root {
+  color-scheme: light;
   --ui-bg: #fafafa;
+  --ui-bg-glass: rgba(250, 250, 250, 0.9);
   --ui-surface: #ffffff;
+  --ui-surface-subtle: #fafafa;
   --ui-well: #f4f4f5;
+  --ui-code-bg: #f7f7f8;
+  --ui-code-ink: #27272a;
   --ui-border: #e4e4e7;
+  --ui-border-subtle: #f0f0f2;
   --ui-border-strong: #d4d4d8;
   --ui-ink: #09090b;
+  --ui-ink-hover: #27272a;
+  --ui-on-ink: #ffffff;
   --ui-muted: #71717a;
   --ui-subtle: #a1a1aa;
+  --ui-ok: #15803d;
+  --ui-bad: #dc2626;
+  --ui-warn: #92400e;
+  --ui-swatch-ring: rgba(0, 0, 0, 0.1);
+  --ui-preview-ring: rgba(0, 0, 0, 0.08);
+  --ui-phone-bezel: #18181b;
+  --ui-shadow-composer: 0 1px 2px rgba(9, 9, 11, 0.04), 0 10px 28px -10px rgba(9, 9, 11, 0.08);
+}
+
+:root[data-ui-theme="dark"] {
+  color-scheme: dark;
+  --ui-bg: #09090b;
+  --ui-bg-glass: rgba(9, 9, 11, 0.88);
+  --ui-surface: #111113;
+  --ui-surface-subtle: #151518;
+  --ui-well: #18181b;
+  --ui-code-bg: #141417;
+  --ui-code-ink: #e4e4e7;
+  --ui-border: #27272a;
+  --ui-border-subtle: #1e1e22;
+  --ui-border-strong: #3f3f46;
+  --ui-ink: #fafafa;
+  --ui-ink-hover: #e4e4e7;
+  --ui-on-ink: #09090b;
+  --ui-muted: #a1a1aa;
+  --ui-subtle: #71717a;
+  --ui-ok: #4ade80;
+  --ui-bad: #f87171;
+  --ui-warn: #fbbf24;
+  --ui-swatch-ring: rgba(255, 255, 255, 0.14);
+  --ui-preview-ring: rgba(255, 255, 255, 0.12);
+  --ui-phone-bezel: #09090b;
+  --ui-shadow-composer: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ui-theme="light"]) {
+    color-scheme: dark;
+    --ui-bg: #09090b;
+    --ui-bg-glass: rgba(9, 9, 11, 0.88);
+    --ui-surface: #111113;
+    --ui-surface-subtle: #151518;
+    --ui-well: #18181b;
+    --ui-code-bg: #141417;
+    --ui-code-ink: #e4e4e7;
+    --ui-border: #27272a;
+    --ui-border-subtle: #1e1e22;
+    --ui-border-strong: #3f3f46;
+    --ui-ink: #fafafa;
+    --ui-ink-hover: #e4e4e7;
+    --ui-on-ink: #09090b;
+    --ui-muted: #a1a1aa;
+    --ui-subtle: #71717a;
+    --ui-ok: #4ade80;
+    --ui-bad: #f87171;
+    --ui-warn: #fbbf24;
+    --ui-swatch-ring: rgba(255, 255, 255, 0.14);
+    --ui-preview-ring: rgba(255, 255, 255, 0.12);
+    --ui-phone-bezel: #09090b;
+    --ui-shadow-composer: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* Alterna selo Hydra Labs sem flash antes da hidratação */
+.selo-claro {
+  display: inline-block;
+}
+.selo-escuro {
+  display: none;
+}
+
+:root[data-ui-theme="dark"] .selo-claro {
+  display: none;
+}
+:root[data-ui-theme="dark"] .selo-escuro {
+  display: inline-block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ui-theme="light"]) .selo-claro {
+    display: none;
+  }
+  :root:not([data-ui-theme="light"]) .selo-escuro {
+    display: inline-block;
+  }
 }
 
 * {
@@ -32,6 +125,7 @@ body {
   background-color: var(--ui-bg);
   color: var(--ui-ink);
   font-family: var(--font-sans);
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 button,
@@ -40,7 +134,7 @@ input {
 }
 
 :focus-visible {
-  outline: 2px solid #18181b;
+  outline: 2px solid var(--ui-ink);
   outline-offset: 2px;
 }
 

@@ -2,7 +2,7 @@
 
 import { type FormEvent, useCallback, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Link2, Loader2, Shuffle } from "lucide-react";
+import { Check, Copy, Link2, Loader2, Moon, Shuffle, Sun } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { temaParaQuery } from "@/lib/clima/url";
 import { clarear, ehEscuro, escurecer } from "@/lib/clima/contraste";
@@ -153,6 +153,16 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
     void copiar(url, "link");
   };
 
+  const alternarTemaSite = () => {
+    const atual = document.documentElement.dataset.uiTheme;
+    const estaEscuro =
+      atual === "dark" ||
+      (atual !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const proximo = estaEscuro ? "light" : "dark";
+    document.documentElement.dataset.uiTheme = proximo;
+    document.cookie = `paletai-tema=${proximo}; path=/; max-age=31536000; samesite=lax`;
+  };
+
   const urlFontesAtuais = linkFontes(tema);
 
   return (
@@ -162,7 +172,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
 
       <div className="flex min-h-dvh flex-col">
         {/* Barra superior neutra */}
-        <header className="sticky top-0 z-20 border-b border-[var(--ui-border)] bg-[#fafafa]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-20 border-b border-[var(--ui-border)] bg-[var(--ui-bg-glass)] backdrop-blur-md">
           <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <Link
               href="/"
@@ -171,10 +181,10 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
             >
               <span
                 aria-hidden="true"
-                className="flex h-5 items-stretch gap-0.5 rounded-md border border-[var(--ui-border)] bg-white p-0.5"
+                className="flex h-5 items-stretch gap-0.5 rounded-md border border-[var(--ui-border)] bg-[var(--ui-surface)] p-0.5"
               >
                 <span
-                  className="w-1 rounded-[2px] border border-black/10 transition-colors duration-300"
+                  className="w-1 rounded-[2px] border border-[var(--ui-swatch-ring)] transition-colors duration-300"
                   style={{ backgroundColor: tema.cores.fundo }}
                 />
                 <span
@@ -206,13 +216,25 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={alternarTemaSite}
+                data-testid="toggle-tema-site"
+                aria-label="Alternar tema claro ou escuro do site"
+                title="Alternar tema do site (claro / escuro)"
+                className="grid h-[34px] w-[34px] cursor-pointer place-items-center rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-ink)] transition-colors hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-well)]"
+              >
+                <Moon className="selo-claro h-4 w-4" aria-hidden="true" />
+                <Sun className="selo-escuro h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => void copiar(gerarCss(tema), "top-css")}
                 className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--ui-ink)] transition-colors hover:border-[var(--ui-border-strong)] hover:bg-[var(--ui-well)] md:inline-flex"
               >
                 {copiado === "top-css" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                    <span className="text-emerald-700">CSS copiado</span>
+                    <Check className="h-3.5 w-3.5 text-[var(--ui-ok)]" aria-hidden="true" />
+                    <span className="text-[var(--ui-ok)]">CSS copiado</span>
                   </>
                 ) : (
                   <>
@@ -229,8 +251,8 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
               >
                 {copiado === "top-tailwind" ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                    <span className="text-emerald-700">Tailwind copiado</span>
+                    <Check className="h-3.5 w-3.5 text-[var(--ui-ok)]" aria-hidden="true" />
+                    <span className="text-[var(--ui-ok)]">Tailwind copiado</span>
                   </>
                 ) : (
                   <>
@@ -243,7 +265,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
               <button
                 type="button"
                 onClick={compartilharLink}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-ink)] bg-[var(--ui-ink)] px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#27272a]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-ink)] bg-[var(--ui-ink)] px-3 py-1.5 text-[13px] font-medium text-[var(--ui-on-ink)] transition-colors hover:bg-[var(--ui-ink-hover)]"
               >
                 {copiado === "link" ? (
                   <>
@@ -274,7 +296,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
 
             <form
               onSubmit={aoEnviar}
-              className="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3.5 pt-3 pb-2.5 text-left shadow-[0_1px_2px_rgba(9,9,11,0.04),0_10px_28px_-10px_rgba(9,9,11,0.08)]"
+              className="rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3.5 pt-3 pb-2.5 text-left shadow-[var(--ui-shadow-composer)]"
             >
               <div className="flex items-center gap-2.5">
                 <label htmlFor="campo-clima" className="sr-only">
@@ -293,14 +315,14 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
                 <button
                   type="submit"
                   disabled={carregando}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-ink)] bg-[var(--ui-ink)] px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#27272a] disabled:cursor-wait disabled:opacity-65"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--ui-ink)] bg-[var(--ui-ink)] px-3.5 py-2 text-[13px] font-medium text-[var(--ui-on-ink)] transition-colors hover:bg-[var(--ui-ink-hover)] disabled:cursor-wait disabled:opacity-65"
                 >
                   {carregando && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                   {carregando ? "Gerando..." : "Gerar clima"}
                 </button>
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#f0f0f2] pt-2.5">
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--ui-border-subtle)] pt-2.5">
                 <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
                   <span className="text-[11px] font-medium tracking-[0.02em] text-[var(--ui-subtle)]">
                     Sugestões:
@@ -337,7 +359,7 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  className="mt-2.5 text-left text-xs font-medium text-amber-800"
+                  className="mt-2.5 text-left text-xs font-medium text-[var(--ui-warn)]"
                 >
                   {aviso}
                 </motion.p>
@@ -474,7 +496,14 @@ export function EstudioPaletai({ temaInicial, origemInicial, porqueInicial, text
                 src="/hydra-labs-selo-claro.svg"
                 alt="Desenvolvido por Hydra Labs"
                 height={26}
-                className="h-[26px] w-auto"
+                className="selo-claro h-[26px] w-auto"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/hydra-labs-selo-escuro.svg"
+                alt="Desenvolvido por Hydra Labs"
+                height={26}
+                className="selo-escuro h-[26px] w-auto"
               />
             </a>
           </div>
